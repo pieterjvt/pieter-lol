@@ -5,7 +5,7 @@ lang: en
 
 layout: privacy.njk
 
-sitemapPrioty: 0.3
+sitemapPriority: 0.3
 sitemapChangefreq: yearly
 
 overlayEnabled: true

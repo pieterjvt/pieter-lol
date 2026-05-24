@@ -13,6 +13,7 @@
 
     const logo = document.createElement("a");
     logo.id = "pieter-overlay-" + Math.random().toString(36).slice(2, 7);
+    logo.title = "Home";
     logo.href = logoUrl;
 
     // styling

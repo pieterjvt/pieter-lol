@@ -46,52 +46,33 @@ function writeGitignore(appDir) {
     writeFileSync(gitignorePath, content, "utf8");
 }
 
-// git pull
-function pull(appDir, branch) {
-    console.log(`  pulling ${appDir}`);
-    if (branch) {
-        run(`git fetch origin`, appDir);
-        run(`git checkout ${branch}`, appDir);
-    }
-    run(`git pull`, appDir);
-}
-
-// git clone
+// git clone and remove .git
 function clone(repo, branch, appDir) {
     console.log(`  cloning ${repo}`);
     rmSync(appDir, { recursive: true, force: true });
     const branchFlag = branch ? `--branch ${branch}` : "";
     run(`git clone --depth 1 ${branchFlag} ${repo} "${appDir}"`);
+    rmSync(join(appDir, ".git"), { recursive: true, force: true });
 }
 
 async function syncApp(appDir) {
     const name = basename(appDir);
     console.log(`\n  ${name}`);
-
     const result = readAppData(appDir);
     if (!result) return;
-
     const { dataFile, data } = result;
-
     if (!data.repo) {
         console.warn(`  no "repo" field, skipping`);
         return;
     }
-
     const { repo, branch } = data;
     const savedData = readFileSync(dataFile, "utf8");
-
     try {
-        if (existsSync(join(appDir, ".git"))) {
-            pull(appDir, branch);
-        } else {
-            clone(repo, branch, appDir);
-        }
+        clone(repo, branch, appDir);
     } catch (err) {
         console.error(`  sync failed: ${err.message}`);
         return;
     }
-
     writeFileSync(dataFile, savedData, "utf8");
     writeGitignore(appDir);
 }

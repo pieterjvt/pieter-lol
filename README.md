@@ -40,7 +40,7 @@
 ```bash
 git clone https://github.com/pieterjvt/pieter.lol
 cd pieter.lol
-npm install
+npm clean-install
 ```
 
 ### Environment variables
@@ -73,7 +73,7 @@ To add a new app, create a directory under `src/apps/` and add a `<dirname>.11ty
     "branch": "main"
 }
 ```
-The `repo` field is optional. If set, `npm run sync:apps` will clone it on first run and pull the latest on subsequent runs. Apps without a repo won't sync and need to be managed manually.
+The `repo` field is optional. If set, `npm run sync:apps` will clone the repository to the app directory. Apps without a repo won't sync and need to be managed manually.
 
 ## Usage
 | Command | Description |
@@ -81,7 +81,7 @@ The `repo` field is optional. If set, `npm run sync:apps` will clone it on first
 | `npm run serve` | Dev server with live reload |
 | `npm run build:dev` | Build in development mode |
 | `npm run build:prod` | Build in production mode (minified) |
-| `npm run sync:apps` | Clone or pull all apps from their repos |
+| `npm run sync:apps` | Clone all apps from their repos |
 | `npm run sync:apps -- <name>` | Sync a single app by directory name |
 
 Output goes to `_site/`.

@@ -12,6 +12,10 @@ const footerYear = footer.querySelector(".footer-year");
 const cards = document.querySelectorAll(".card");
 let cardState = new Map();
 
+function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+}
+
 function loadTheme() {
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
     const theme = prefersDark ? "dark" : "light";
@@ -80,11 +84,14 @@ function rotateCards() {
         if (Math.abs(state.x) < 0.01) state.x = 0;
         if (Math.abs(state.y) < 0.01) state.y = 0;
 
-        const rotateX = state.y * 10;
-        const rotateY = -state.x * 10;
+        let rotateX = state.y * 10;
+        let rotateY = -state.x * 10;
+
+        rotateX = clamp(rotateX, -30, 30);
+        rotateY = clamp(rotateY, -30, 30);
 
         card.style.transform = `
-            perspective(1500px)
+            perspective(1000px)
             rotateX(${rotateX}deg)
             rotateY(${rotateY}deg)
             translateZ(0)

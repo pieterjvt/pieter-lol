@@ -2,7 +2,7 @@
 
 <div class="col">
     <article title="{{ project.title }}" class="card h-100 rounded-4 overflow-hidden shadow-lg border-3 border-body">
-        <img class="card-img-top" src="{{ project.image }}" alt="{{ project.title }} Preview">
+        <img class="card-img-top" src="{{ project.image }}" eleventy:widths="400,600,800" sizes="(min-width: 1400px) 25vw, (min-width: 768px) 33vw, (min-width: 576px) 50vw, 100vw" alt="{{ project.title }} Preview">
 
         <div class="card-body bg-body-tertiary">
             <h5 class="card-title mb-1">{{ project.title }}</h5>

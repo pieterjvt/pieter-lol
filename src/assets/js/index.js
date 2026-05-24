@@ -104,7 +104,7 @@ function rotateCards() {
 /* test */
 function setYear(year) {
     footerYear.textContent = year;
-    footerYear.classList.add("year-set");
+    requestAnimationFrame(() => { footerYear.classList.add("year-set"); });
 }
 
 function init() {

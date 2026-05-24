@@ -48,7 +48,7 @@ Create a `.env` file in the root:
 ```ini
 PROD_SITE_URL=https://pieter.lol
 DEV_SITE_URL=http://local.pieter.lol
-SITE_NAME=pieter.lol
+
 UMAMI_SCRIPT_URL=https://cloud.umami.is/script.js
 UMAMI_WEBSITE_ID=70696574-6572-2077-6173-206865726521
 ```

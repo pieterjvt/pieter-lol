@@ -51,7 +51,7 @@
 <!-- ANALYTICS -->
 {% if site.isProduction %}
 <script>document.addEventListener("DOMContentLoaded",()=>document.querySelectorAll("a").forEach(t=>{t.host===window.location.host||t.getAttribute("data-umami-event")||(t.setAttribute("data-umami-event","outbound-link-click"),t.setAttribute("data-umami-event-url",t.href))}));</script>
-<script src="{{ site.umamiScriptUrl }}" data-website-id="{{ site.umamiWebsiteId }}"></script>
+<script src="{{ site.umamiScriptUrl }}" data-website-id="{{ site.umamiWebsiteId }}" defer></script>
 {% else %}
 <script>console.log("[dev] analytics script loaded");</script>
 {% endif %}

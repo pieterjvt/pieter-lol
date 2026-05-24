@@ -1,0 +1,27 @@
+{# layout for privacy.md -#}
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    {% include "component/head.njk" %}
+    
+    <style>
+        main {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 10px;
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        {{ content | safe }}
+    </main>
+</body>
+</html>

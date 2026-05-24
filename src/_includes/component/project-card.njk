@@ -1,0 +1,24 @@
+{# project card, used in index.html -#}
+
+<div class="col">
+    <article title="{{ project.title }}" class="card h-100 rounded-4 overflow-hidden shadow-lg border-3 border-body">
+        <img class="card-img-top" src="{{ project.image }}" alt="{{ project.title }} Preview">
+
+        <div class="card-body bg-body-tertiary">
+            <h5 class="card-title mb-1">{{ project.title }}</h5>
+
+            <p class="card-text text-body-secondary mb-1">
+                {{ project.description }}
+            </p>
+
+            <div class="card-nav">
+                {% for link in project.links %}
+                <a class="btn btn-sm btn-primary fs-6" href="{{ link.href }}" title="{{ project.title }} {{ link.label }}">
+                    <i class="bi bi-{{ link.icon }}"></i>
+                    {{ link.label }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </article>
+</div>

@@ -1,0 +1,8 @@
+{# layout for html files in app. -#}
+
+{# addHtmlHead adds the inside content to the head, transformWithHtmlBase(page.url) rewrites the links to the correct url (instead of root) -#}
+{% addHtmlHead content | transformWithHtmlBase(page.url) | safe %}
+  <!-- PIETER.LOL START -->
+  {% include "component/head.njk" %}
+  <!-- PIETER.LOL STOP -->
+{% endaddHtmlHead %}

@@ -1,0 +1,65 @@
+[
+    {
+        "title": "Pieter.lol",
+        "description": "Website source code, built with Eleventy",
+        "image": "/assets/img/card/website.png",
+        "links": [
+            {
+                "href": "https://github.com/pieterjvt/pieter-lol",
+                "label": "Repository",
+                "icon": "github"
+            }
+        ]
+    },
+    {
+        "title": "Cijfers",
+        "description": "Een cijfer overzicht, kies en bewerk je cijfers.",
+        "image": "/assets/img/card/cijfers.png",
+        "links": [
+            {
+                "href": "cijfers",
+                "label": "Website",
+                "icon": "globe"
+            },
+            {
+                "href": "https://github.com/pieterjvt/cijfers",
+                "label": "Repository",
+                "icon": "github"
+            }
+        ]
+    },
+    {
+        "title": "Spatial Unlocker",
+        "description": "Unlock Spatial Scene for screenshots",
+        "image": "/assets/img/card/spatial-unlocker.png",
+        "links": [
+            {
+                "href": "spatial-unlocker",
+                "label": "Website",
+                "icon": "globe"
+            },
+            {
+                "href": "https://github.com/pieterjvt/spatial-unlocker",
+                "label": "Repository",
+                "icon": "github"
+            }
+        ]
+    },
+    {
+        "title": "Rickroll",
+        "description": "Auto-play Rick Astley",
+        "image": "/assets/img/card/rickroll.png",
+        "links": [
+            {
+                "href": "https://r.pieter.lol/",
+                "label": "Website",
+                "icon": "globe"
+            },
+            {
+                "href": "https://github.com/pieterjvt/rickroll",
+                "label": "Repository",
+                "icon": "github"
+            }
+        ]
+    }
+]

@@ -1,0 +1,99 @@
+---
+title: Pieter.lol
+description: Made by Pieter van Tienhoven. Explore my projects and where to find me online.
+lang: en
+
+sitemapPriority: 1.0
+sitemapChangefreq: weekly
+---
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    {% include "component/head.njk" %}
+
+    <script>
+        // set theme before styles load in, preventing flash
+        (() => {
+            const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+            document.documentElement.setAttribute(
+                "data-bs-theme",
+                prefersDark ? "dark" : "light"
+            );
+        })();
+    </script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/assets/css/index.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous" defer></script>
+    <script src="/assets/js/index.js" defer></script>
+</head>
+
+<body class="bg-body">
+    <!-- FireFox FOUC fix: https://stackoverflow.com/a/57888310 -->
+    <script>0</script>
+
+    <!-- NAVBAR -->
+    <nav class="navbar fixed-top p-0">
+        <div class="container-lg align-items-center">
+            <a class="navbar-brand" href="/" title="Home">
+                <img class="d-none d-sm-block" fetchpriority="high" src="/assets/img/website.png" height="50" alt="pieter.lol">
+                <img class="d-sm-none" fetchpriority="high" src="/assets/img/logo.png" height="50" alt="pieter.lol">
+            </a>
+
+            <div class="navbar-nav flex-row gap-sm-3 gap-lg-4 gap-2 fs-1">
+                <!-- replaced bootstrap icons with inline svg because of the content shift -->
+                <a class="nav-icon text-decoration-none" href="https://github.com/pieterjvt" title="Github">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8" /></svg>
+                </a>
+                <a class="nav-icon text-decoration-none" href="https://linkedin.com/in/pieterjvt" title="LinkedIn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16"><path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z" /></svg>
+                </a>
+                <a class="nav-icon text-decoration-none" href="mailto:contact@pieter.lol" title="Contact">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16"><path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z" /></svg>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- BACKGROUND -->
+    <div class="background">
+        <svg class="waves" preserveAspectRatio="xMidYMid slice" viewBox="0 0 900 450" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ><path class="wave wave-1" fill="#1a2228" d="M0 159L13.7 157.5C27.3 156 54.7 153 82 139.5C109.3 126 136.7 102 163.8 94.5C191 87 218 96 245.2 94.5C272.3 93 299.7 81 327 87.7C354.3 94.3 381.7 119.7 409 130.2C436.3 140.7 463.7 136.3 491 133.3C518.3 130.3 545.7 128.7 573 117.3C600.3 106 627.7 85 654.8 89.5C682 94 709 124 736.2 136.8C763.3 149.7 790.7 145.3 818 128.2C845.3 111 872.7 81 886.3 66L900 51L900 0L886.3 0C872.7 0 845.3 0 818 0C790.7 0 763.3 0 736.2 0C709 0 682 0 654.8 0C627.7 0 600.3 0 573 0C545.7 0 518.3 0 491 0C463.7 0 436.3 0 409 0C381.7 0 354.3 0 327 0C299.7 0 272.3 0 245.2 0C218 0 191 0 163.8 0C136.7 0 109.3 0 82 0C54.7 0 27.3 0 13.7 0L0 0Z" ></path><path class="wave wave-2" fill="#16303a" d="M0 267L13.7 256.5C27.3 246 54.7 225 82 201.7C109.3 178.3 136.7 152.7 163.8 144.3C191 136 218 145 245.2 145.8C272.3 146.7 299.7 139.3 327 152.2C354.3 165 381.7 198 409 216C436.3 234 463.7 237 491 237.7C518.3 238.3 545.7 236.7 573 222.3C600.3 208 627.7 181 654.8 181.8C682 182.7 709 211.3 736.2 223.3C763.3 235.3 790.7 230.7 818 217.2C845.3 203.7 872.7 181.3 886.3 170.2L900 159L900 49L886.3 64C872.7 79 845.3 109 818 126.2C790.7 143.3 763.3 147.7 736.2 134.8C709 122 682 92 654.8 87.5C627.7 83 600.3 104 573 115.3C545.7 126.7 518.3 128.3 491 131.3C463.7 134.3 436.3 138.7 409 128.2C381.7 117.7 354.3 92.3 327 85.7C299.7 79 272.3 91 245.2 92.5C218 94 191 85 163.8 92.5C136.7 100 109.3 124 82 137.5C54.7 151 27.3 154 13.7 155.5L0 157Z" ></path><path class="wave wave-3" fill="#0f4a56" d="M0 339L13.7 336.7C27.3 334.3 54.7 329.7 82 322.8C109.3 316 136.7 307 163.8 309.3C191 311.7 218 325.3 245.2 329.8C272.3 334.3 299.7 329.7 327 327.3C354.3 325 381.7 325 409 330.3C436.3 335.7 463.7 346.3 491 351.7C518.3 357 545.7 357 573 348.7C600.3 340.3 627.7 323.7 654.8 317.7C682 311.7 709 316.3 736.2 316.3C763.3 316.3 790.7 311.7 818 311.7C845.3 311.7 872.7 316.3 886.3 318.7L900 321L900 157L886.3 168.2C872.7 179.3 845.3 201.7 818 215.2C790.7 228.7 763.3 233.3 736.2 221.3C709 209.3 682 180.7 654.8 179.8C627.7 179 600.3 206 573 220.3C545.7 234.7 518.3 236.3 491 235.7C463.7 235 436.3 232 409 214C381.7 196 354.3 163 327 150.2C299.7 137.3 272.3 144.7 245.2 143.8C218 143 191 134 163.8 142.3C136.7 150.7 109.3 176.3 82 199.7C54.7 223 27.3 244 13.7 254.5L0 265Z" ></path><path class="wave wave-4" fill="#0d6070" d="M0 424L13.7 415.8C27.3 407.7 54.7 391.3 82 383.2C109.3 375 136.7 375 163.8 381.7C191 388.3 218 401.7 245.2 406.2C272.3 410.7 299.7 406.3 327 403.3C354.3 400.3 381.7 398.7 409 397.8C436.3 397 463.7 397 491 399.3C518.3 401.7 545.7 406.3 573 405.7C600.3 405 627.7 399 654.8 394.5C682 390 709 387 736.2 384C763.3 381 790.7 378 818 377.2C845.3 376.3 872.7 377.7 886.3 378.3L900 379L900 319L886.3 316.7C872.7 314.3 845.3 309.7 818 309.7C790.7 309.7 763.3 314.3 736.2 314.3C709 314.3 682 309.7 654.8 315.7C627.7 321.7 600.3 338.3 573 346.7C545.7 355 518.3 355 491 349.7C463.7 344.3 436.3 333.7 409 328.3C381.7 323 354.3 323 327 325.3C299.7 327.7 272.3 332.3 245.2 327.8C218 323.3 191 309.7 163.8 307.3C136.7 305 109.3 314 82 320.8C54.7 327.7 27.3 332.3 13.7 334.7L0 337Z" ></path><path class="wave wave-5" fill="#0a7a8a" d="M0 451L13.7 451C27.3 451 54.7 451 82 451C109.3 451 136.7 451 163.8 451C191 451 218 451 245.2 451C272.3 451 299.7 451 327 451C354.3 451 381.7 451 409 451C436.3 451 463.7 451 491 451C518.3 451 545.7 451 573 451C600.3 451 627.7 451 654.8 451C682 451 709 451 736.2 451C763.3 451 790.7 451 818 451C845.3 451 872.7 451 886.3 451L900 451L900 377L886.3 376.3C872.7 375.7 845.3 374.3 818 375.2C790.7 376 763.3 379 736.2 382C709 385 682 388 654.8 392.5C627.7 397 600.3 403 573 403.7C545.7 404.3 518.3 399.7 491 397.3C463.7 395 436.3 395 409 395.8C381.7 396.7 354.3 398.3 327 401.3C299.7 404.3 272.3 408.7 245.2 404.2C218 399.7 191 386.3 163.8 379.7C136.7 373 109.3 373 82 381.2C54.7 389.3 27.3 405.7 13.7 413.8L0 422Z" ></path></svg>
+    </div>
+
+    <!-- CONTENT -->
+    <main class="content">
+        <div class="container-lg p-3">
+            <div class="card-container row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xxl-4 g-4">
+                {% for project in projects %}
+                {% include "component/project-card.njk" %}
+                {% endfor %}
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer bg-body shadow-lg">
+        <div class="container-lg">
+            <div class="d-flex flex-column flex-sm-row justify-content-center align-items-center py-2">
+                <span class="text-secondary footer-line" title="© Pieter van Tienhoven">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16"><path d="M1 8a7 7 0 1 0 14 0A7 7 0 0 0 1 8m15 0A8 8 0 1 1 0 8a8 8 0 0 1 16 0M8.146 4.992c-1.212 0-1.927.92-1.927 2.502v1.06c0 1.571.703 2.462 1.927 2.462.979 0 1.641-.586 1.729-1.418h1.295v.093c-.1 1.448-1.354 2.467-3.03 2.467-2.091 0-3.269-1.336-3.269-3.603V7.482c0-2.261 1.201-3.638 3.27-3.638 1.681 0 2.935 1.054 3.029 2.572v.088H9.875c-.088-.879-.768-1.512-1.729-1.512" /></svg>
+                    <span class="footer-year"></span>
+                    Pieter van Tienhoven
+                </span>
+                <span class="d-none d-sm-inline mx-2 text-body-tertiary">|</span>
+        
+                <a href="privacy" title="Privacy Policy" class="text-primary text-decoration-none">
+                    Privacy Policy
+                </a>
+            </div>
+        </div>
+    </footer>
+</body>
+
+</html>

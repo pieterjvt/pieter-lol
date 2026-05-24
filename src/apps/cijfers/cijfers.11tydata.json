@@ -1,0 +1,10 @@
+{
+    "title": "Cijfers",
+    "description": "Een cijfer overzicht, kies en bewerk je cijfers!",
+    "lang": "nl",
+    
+    "repo": "https://github.com/pieterjvt/cijfers",
+
+    "overlayEnabled": false,
+    "setFavicon": false
+}

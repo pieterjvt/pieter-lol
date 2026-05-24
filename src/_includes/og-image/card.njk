@@ -1,0 +1,19 @@
+{# og-image card -#}
+
+<div style=" display: flex; flex-direction: column; width: 100%; height: 100%; background: #e8f4f6; padding: 56px 64px; position: relative; overflow: hidden;">
+    <div style=" display: flex; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: #0391ff; "></div>
+
+    <svg style="position: absolute; top: 0; left: 0; bottom: 0; right: 0; width: 100%; height: 100%;" viewbox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 630 L0 220 Q400 100 800 180 Q1000 220 1200 80 L1200 630 Z" fill="#0391ff" opacity="0.5"/>
+        <path d="M0 630 L0 360 Q400 260 800 320 Q1000 350 1200 240 L1200 630 Z" fill="#16303a" opacity="0.8"/>
+    </svg>
+
+    <div style="display: flex; align-items: center; gap: 16px; margin-bottom: auto; position: relative;">
+        <img src="{{ image | safe}}" style="display: flex; height: 100px; width: 100px;" width="100" height="100">
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 14px; position: relative;">
+        <div style="display: flex; color: #e8f4f6; font-size: 66px; font-weight: 700; line-height: 1.15; max-width: 85%;">{{ title | safe }}</div>
+        <div style="display: flex; color: #9ecfca; font-size: 32px; line-height: 1.5; max-width: 80%;">{{ description | safe  }}</div>
+    </div>
+</div>

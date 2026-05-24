@@ -12,17 +12,17 @@
         ]
     },
     {
-        "title": "Cijfers",
+        "title": "Cijfer Overzicht",
         "description": "Een cijfer overzicht, kies en bewerk je cijfers.",
         "image": "/assets/img/card/cijfers.png",
         "links": [
             {
-                "href": "cijfers",
+                "href": "cijfer-overzicht",
                 "label": "Website",
                 "icon": "globe"
             },
             {
-                "href": "https://github.com/pieterjvt/cijfers",
+                "href": "https://github.com/pieterjvt/cijfer-overzicht",
                 "label": "Repository",
                 "icon": "github"
             }

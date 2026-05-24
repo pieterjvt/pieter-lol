@@ -1,9 +1,9 @@
 {
-    "title": "Cijfers",
+    "title": "Cijfer Overzicht",
     "description": "Een cijfer overzicht, kies en bewerk je cijfers!",
     "lang": "nl",
     
-    "repo": "https://github.com/pieterjvt/cijfers",
+    "repo": "https://github.com/pieterjvt/cijfer-overzicht",
 
     "overlayEnabled": false,
     "setFavicon": false

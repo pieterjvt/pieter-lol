@@ -38,7 +38,7 @@
 ## Setup
 **Requirements:** Node.js >= 18, npm, git
 ```bash
-git clone https://github.com/pieterjvt/pieter-lol
+git clone https://github.com/pieterjvt/pieter.lol
 cd pieter.lol
 npm install
 ```

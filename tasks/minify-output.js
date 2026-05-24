@@ -9,7 +9,7 @@ import { minify } from "html-minifier-terser";
 
 const options = {
     output: "_site",
-    comment: `Minified at: ${new Date().toISOString()}, source: https://github.com/pieterjvt/pieter-lol/`
+    comment: `Minified at: ${new Date().toISOString()}, source: https://github.com/pieterjvt/pieter.lol/`
 }
 
 let totalBefore = 0;

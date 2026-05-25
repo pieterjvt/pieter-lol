@@ -1,16 +1,19 @@
 /* this script minfies and fingerprints html, css and js files */
 
-import esbuild from "esbuild";
-import fg from "fast-glob";
 import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
+
+import esbuild from "esbuild";
+import fg from "fast-glob";
 import { minify } from "html-minifier-terser";
 
-const options = {
-    output: "_site",
-    comment: `Minified at: ${new Date().toISOString()}, source: https://github.com/pieterjvt/pieter.lol/`
-}
+import { directories } from "../eleventy.config.js";
+
+const ROOT = path.join(import.meta.dirname, "..");
+const OUTPUT_DIR = path.join(ROOT, directories.eleventy.output).replaceAll("\\", "/");
+
+const COMMENT = `Minified at: ${new Date().toISOString()}, source: https://github.com/pieterjvt/pieter.lol/`;
 
 let totalBefore = 0;
 let totalAfter = 0;
@@ -28,7 +31,7 @@ function logFile(file, before, after) {
     const pct = before ? ((saved / before) * 100).toFixed(1) : "0.0";
 
     console.log(
-        `  ${path.relative(process.cwd(), file)}: ${bytes(before)} -> ${bytes(after)} (saved ${bytes(saved)}, ${pct}%)`
+        `  ${file}: ${bytes(before)} -> ${bytes(after)} (saved ${bytes(saved)}, ${pct}%)`
     );
 }
 
@@ -46,11 +49,11 @@ function addComment(type, content) {
     switch(type) {
         case "js":
         case "css": {
-            commentCode = `/* ${options.comment.replace(/\/\*/g, '\\/\\*')} */`;
+            commentCode = `/* ${COMMENT.replace(/\/\*/g, '\\/\\*')} */`;
             break;
         }
         case "html": {
-            commentCode = `<!-- ${options.comment.replace(/\-\-\>/g, "\\-\\-\\>")} -->`;
+            commentCode = `<!-- ${COMMENT.replace(/\-\-\>/g, "\\-\\-\\>")} -->`;
             break;
         }
     }
@@ -64,13 +67,13 @@ function normalizeSlashes(p) {
 
 function registerFingerprint(file, hash) {
     const ext = path.extname(file);
-    const newPath = path.join(
+    const newPath = normalizeSlashes(path.join(
         path.dirname(file),
         `${path.basename(file, ext)}.${hash}${ext}`
-    );
+    ));
 
-    const relOld = normalizeSlashes(path.relative(options.output, file));
-    const relNew = normalizeSlashes(path.relative(options.output, newPath));
+    const relOld = normalizeSlashes(path.relative(OUTPUT_DIR, file));
+    const relNew = normalizeSlashes(path.relative(OUTPUT_DIR, newPath));
 
     manifest[relOld] = relNew;
     manifest[`/${relOld}`] = `/${relNew}`;
@@ -80,7 +83,7 @@ function registerFingerprint(file, hash) {
 }
 
 async function minifyJs() {
-    const files = await fg(`${options.output}/**/*.js`);
+    const files = await fg(`${OUTPUT_DIR}/**/*.js`);
 
     for (const file of files) {
         const src = await fs.readFile(file, "utf8");
@@ -94,7 +97,7 @@ async function minifyJs() {
         const hash = hashContent(code);
         const newPath = registerFingerprint(file, hash);
 
-        if (options.comment) code = addComment("js", code);
+        if (COMMENT) code = addComment("js", code);
 
         await fs.writeFile(newPath, code);
         if (newPath !== file) await fs.unlink(file);
@@ -108,7 +111,7 @@ async function minifyJs() {
 }
 
 async function minifyCss() {
-    const files = await fg(`${options.output}/**/*.css`);
+    const files = await fg(`${OUTPUT_DIR}/**/*.css`);
 
     for (const file of files) {
         const src = await fs.readFile(file, "utf8");
@@ -122,7 +125,7 @@ async function minifyCss() {
         const hash = hashContent(code);
         const newPath = registerFingerprint(file, hash);
 
-        if (options.comment) code = addComment("css", code);
+        if (COMMENT) code = addComment("css", code);
 
         await fs.writeFile(newPath, code);
         if (newPath !== file) await fs.unlink(file);
@@ -136,7 +139,7 @@ async function minifyCss() {
 }
 
 async function minifyHtml() {
-    const files = await fg(`${options.output}/**/*.html`);
+    const files = await fg(`${OUTPUT_DIR}/**/*.html`);
 
     for (const file of files) {
         const src = await fs.readFile(file, "utf8");
@@ -151,7 +154,7 @@ async function minifyHtml() {
             minifyCSS: true,
             minifyJS: true,
         });
-        if (options.comment) result = addComment("html", result);
+        if (COMMENT) result = addComment("html", result);
 
         await fs.writeFile(file, result);
 
@@ -164,7 +167,7 @@ async function minifyHtml() {
 }
 
 async function rewriteHtmlReferences() {
-    const files = await fg(`${options.output}/**/*.html`);
+    const files = await fg(`${OUTPUT_DIR}/**/*.html`);
 
     for (const file of files) {
         let html = await fs.readFile(file, "utf8");

@@ -1,84 +1,111 @@
 import { execSync } from "child_process";
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { existsSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "fs";
 import { basename, join } from "path";
 
 const APPS_DIR = "src/apps";
 
-function run(cmd, cwd = ".") {
-    execSync(cmd, { cwd, stdio: "inherit" });
-}
-
+// checks if git exists and print version, returns true/false
 function checkGit() {
     try {
-        execSync("git --version", { stdio: "ignore" });
-    } catch {
-        console.error("git could not be found");
-        process.exit(1);
+        const stdout = execSync("git --version");
+        const version = stdout.toString().trim().replace("git version ", "");
+        console.log("git found, version:", version);
+        
+        return true;
+    } catch (error) {
+        if (error.code === "ENOENT" || error.message.includes("not found")) {
+            console.error("git could not be found");
+        } else {
+            console.error("an error occurred while checking git:", error.message);
+        }
+        return false;
     }
 }
 
-// read and parse 11tydata.json files of apps
-function readAppData(appDir) {
-    const name = basename(appDir);
-    const dataFile = join(appDir, `${name}.11tydata.json`);
+// reads and parses the 11tydata.json file of an app
+function readAppData(appName, appDir) {
+    const dataFile = join(appDir, `${appName}.11tydata.json`);
     if (!existsSync(dataFile)) {
-        console.warn(`  ${name}: no 11tydata.json found, skipping`);
+        console.warn(`  ${appName}: no 11tydata.json was found`);
         return null;
     }
+
     try {
-        return { dataFile, data: JSON.parse(readFileSync(dataFile, "utf8")) };
-    } catch (err) {
-        console.error(`  ${name}: couldn't parse 11tydata.json — ${err.message}`);
+        const content = readFileSync(dataFile, "utf8");
+        const data = JSON.parse(content);
+
+        return { dataFile, content, data: data };
+    } catch (error) {
+        console.error(`  ${appName}: an error occured while parsing data file:`, error.message);
         return null;
     }
 }
 
-// write .gitignore, ignore everything but 11ty files
-function writeGitignore(appDir) {
-    const gitignorePath = join(appDir, ".gitignore");
+// write .gitignore for an app
+function writeGitIgnore(appName, appDir) {
+    const path = join(appDir, ".gitignore");
 
     const content = `*
-!*.11tydata.js
-!*.11tydata.json
-.gitignore
-`;
+!${appName}.11tydata.json
+.gitignore`;
 
-    writeFileSync(gitignorePath, content, "utf8");
+    writeFileSync(path, content, "utf8");
 }
 
-// git clone and remove .git
-function clone(repo, branch, appDir) {
+function gitClone(repo, branch, appDir) {
     console.log(`  cloning ${repo}`);
     rmSync(appDir, { recursive: true, force: true });
+
     const branchFlag = branch ? `--branch ${branch}` : "";
-    run(`git clone --depth 1 ${branchFlag} ${repo} "${appDir}"`);
-    rmSync(join(appDir, ".git"), { recursive: true, force: true });
+    execSync(`git clone --depth 1 ${branchFlag} ${repo} "${appDir}"`);
 }
 
 async function syncApp(appDir) {
-    const name = basename(appDir);
-    console.log(`\n  ${name}`);
-    const result = readAppData(appDir);
-    if (!result) return;
-    const { dataFile, data } = result;
+    const appName = basename(appDir);
+    console.log(`\n  ${appName}`);
+    const appData = readAppData(appName, appDir);
+    if (!appData) return;
+    const { dataFile, content, data } = appData;
     if (!data.repo) {
         console.warn(`  no "repo" field, skipping`);
         return;
     }
     const { repo, branch } = data;
-    const savedData = readFileSync(dataFile, "utf8");
     try {
-        clone(repo, branch, appDir);
-    } catch (err) {
-        console.error(`  sync failed: ${err.message}`);
+        gitClone(repo, branch, appDir);
+    } catch (error) {
+        console.error(`  ${appName}: an error occured during cloning:`, error.message);
         return;
     }
-    writeFileSync(dataFile, savedData, "utf8");
-    writeGitignore(appDir);
+
+    // restore each file's mtime to its last commit date
+    try {
+        const files = execSync(`git ls-files`, { cwd: appDir }).toString().trim().split("\n");
+        for (const file of files) {
+            const date = execSync(`git log -1 --format=%cI -- "${file}"`, { cwd: appDir })
+                .toString().trim();
+            if (!date) continue;
+            const ts = new Date(date);
+            utimesSync(join(appDir, file), ts, ts);
+        }
+    } catch (error) {
+        console.error(`  ${appName}: an error occured while restoring file dates:`, error.message);
+        return;
+    }
+
+    // remove .git
+    rmSync(join(appDir, ".git"), { recursive: true, force: true });
+
+    writeGitIgnore(appName, appDir);
+    writeFileSync(dataFile, content, "utf8");
 }
 
 async function main() {
-    checkGit();
+    const gitExists = checkGit();
+
+    if (!gitExists) {
+        process.exit(1);
+    }
 
     const [, , targetApp] = process.argv;
 
@@ -87,23 +114,19 @@ async function main() {
         process.exit(1);
     }
 
-    const entries = readdirSync(APPS_DIR, { withFileTypes: true });
-    const appDirs = entries
-        .filter((d) => d.isDirectory())
-        .map((d) => join(APPS_DIR, d.name))
-        .filter((dir) => !targetApp || basename(dir) === targetApp);
-
-    if (appDirs.length === 0) {
+    const appDirs = readdirSync(APPS_DIR, { withFileTypes: true })
+        .filter((item) => item.isDirectory())
+        .map((dir) => join(APPS_DIR, dir.name));
+    
+    let targets = targetApp ? appDirs.filter((dir) => basename(dir) === targetApp) : appDirs;
+    if (targets.length === 0) {
         console.error(targetApp ? `no app named "${targetApp}"` : "no apps found");
         process.exit(1);
     }
 
-    console.log(`syncing ${appDirs.length} app(s)`);
-    for (const dir of appDirs) await syncApp(dir);
-    console.log("\ndone.");
+    console.log(`syncing ${targets.length} app(s)`);
+    for (const dir of targets) await syncApp(dir);
+    console.log("\ndone");
 }
 
-main().catch((err) => {
-    console.error(err);
-    process.exit(1);
-});
+await main();

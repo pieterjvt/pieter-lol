@@ -107,7 +107,7 @@ export default async function (eleventyConfig) {
 
     // always set  date to last modified of file
     eleventyConfig.addGlobalData("eleventyComputed", {
-        date: () => "Last Modified"
+        date: () => "git Last Modified"
     });
 
     // passthrough files

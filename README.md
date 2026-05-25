@@ -62,7 +62,7 @@ UMAMI_WEBSITE_ID=70696574-6572-2077-6173-206865726521
 Set via `ELEVENTY_ENV=development` or `ELEVENTY_ENV=production`.
 
 ## Apps
-Each directory under `src/apps/` is a standalone app. Only the `<app>.11tydata.json` (or `.js`) file is committed to this repo; everything else is either cloned at sync time and gitignored, or managed manually.
+Each directory under `src/apps/` is a standalone app and must contain a `<app>.11tydata.json` file describing the app. Some apps are synced from external repositories, while others are committed directly to this repo.
 
 To add a new app, create a directory under `src/apps/` and add a `<dirname>.11tydata.json` file:
 ```json
@@ -73,7 +73,9 @@ To add a new app, create a directory under `src/apps/` and add a `<dirname>.11ty
     "branch": "main"
 }
 ```
-The `repo` field is optional. If set, `npm run sync:apps` will clone the repository to the app directory. Apps without a repo won't sync and need to be managed manually.
+The `repo` field is optional:
+* If repo is set, `npm run sync:apps` will clone or update the app into that directory.
+* If repo is omitted, the app is managed directly in this repository and will not be synced.
 
 ## Usage
 | Command | Description |

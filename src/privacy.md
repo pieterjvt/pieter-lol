@@ -12,7 +12,7 @@ overlayEnabled: true
 ---
 # Privacy Policy
 
-**Last updated:** 11 May 2026 (UTC)
+**Last updated:** {{ page.date.toUTCString() }}
 
 ## 1. Introduction
 

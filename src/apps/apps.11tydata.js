@@ -5,6 +5,7 @@ export default {
     tags: ["app"],
     overlayEnabled: true,
     setFavicon: true,
+    date: "Last Modified",
 
     // rewrite: .../app/index.html -> /app/, .../app/file.html -> /app/file/index.html
     permalink(data) {

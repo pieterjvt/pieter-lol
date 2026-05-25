@@ -1,131 +1,316 @@
-import { execSync } from "child_process";
-import { existsSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "fs";
-import { basename, join } from "path";
+import { rename, readdir, mkdtemp, rm, access, constants, readFile, writeFile } from "node:fs/promises";
+import { execFile as execFileCallback } from 'node:child_process';
+import { basename, join, dirname, extname } from "node:path";
+import { tmpdir } from 'node:os';
 
-const APPS_DIR = "src/apps";
+import { promisify } from 'node:util';
 
-// checks if git exists and print version, returns true/false
-function checkGit() {
+import { directories } from "../eleventy.config.js";
+
+// make execFile async
+const execFile = promisify(execFileCallback);
+
+// paths
+const ROOT = join(import.meta.dirname, "..");
+const APPS_DIR = join(ROOT, directories.apps.input);
+
+const FRONTMATTER_CHECK = "---\ndate:";
+
+// file check helper
+async function checkExists(path) {
     try {
-        const stdout = execSync("git --version");
-        const version = stdout.toString().trim().replace("git version ", "");
-        console.log("git found, version:", version);
-        
+        await access(path, constants.F_OK);
         return true;
-    } catch (error) {
-        if (error.code === "ENOENT" || error.message.includes("not found")) {
-            console.error("git could not be found");
-        } else {
-            console.error("an error occurred while checking git:", error.message);
-        }
+    } catch {
         return false;
     }
 }
 
-// reads and parses the 11tydata.json file of an app
-function readAppData(appName, appDir) {
-    const dataFile = join(appDir, `${appName}.11tydata.json`);
-    if (!existsSync(dataFile)) {
-        console.warn(`  ${appName}: no 11tydata.json was found`);
-        return null;
-    }
-
-    try {
-        const content = readFileSync(dataFile, "utf8");
-        const data = JSON.parse(content);
-
-        return { dataFile, content, data: data };
-    } catch (error) {
-        console.error(`  ${appName}: an error occured while parsing data file:`, error.message);
-        return null;
-    }
+// git helper
+async function git(args, cwd) {
+    const { stdout } = await execFile("git", args, { cwd: cwd });
+    return stdout.toString().trim();
 }
 
 // write .gitignore for an app
-function writeGitIgnore(appName, appDir) {
+async function writeGitignore(appName, appDir) {
     const path = join(appDir, ".gitignore");
 
+    // ignore: everything but <app>.11tydata.json
     const content = `*
 !${appName}.11tydata.json
 .gitignore`;
 
-    writeFileSync(path, content, "utf8");
+    await writeFile(path, content, "utf8");
 }
 
-function gitClone(repo, branch, appDir) {
-    console.log(`  cloning ${repo}`);
-    rmSync(appDir, { recursive: true, force: true });
+// moves file(s) to a created temp dir, and returns it
+async function moveToTemp(appDir, files = null) {
+    const tempDir = await mkdtemp(join(dirname(appDir), ".tmp-"));
 
-    const branchFlag = branch ? `--branch ${branch}` : "";
-    execSync(`git clone --depth 1 ${branchFlag} ${repo} "${appDir}"`);
+    const appFiles = files ?? await readdir(appDir);
+    for (const file of appFiles) {
+        const oldPath = join(appDir, file);
+        const newPath = join(tempDir, file);
+
+        await rename(oldPath, newPath);
+    }
+
+    return tempDir;
 }
 
-async function syncApp(appDir) {
+// moves file(s) from a temp dir
+async function moveFromTemp(tempDir, appDir, files = null) {
+    const tempFiles = files ?? await readdir(tempDir);
+
+    for (const file of tempFiles) {
+        const oldPath = join(tempDir, file);
+        const newPath = join(appDir, file);
+
+        await rename(oldPath, newPath);
+    }
+}
+
+// removes temp dir
+async function removeTemp(tempDir) {
+    await rm(tempDir, { recursive: true });
+}
+
+// reads and returns the <app>.11tydata.json file content
+async function readAppData(appDir, appName) {
+    const dataFile = join(appDir, `${appName}.11tydata.json`);
+    const fileExists = await checkExists(dataFile);
+
+    if (!fileExists) {
+        throw new Error(`${dataFile} does not exist`);
+    }
+
+    const content = await readFile(dataFile, "utf-8");
+    const data = JSON.parse(content);
+
+    return { dataFile, data: data };
+}
+
+// reads only the length of the date check and returns if found
+async function hasFrontMatterDate(filePath) {
+    const buffer = await readFile(filePath, {
+        encoding: "utf8",
+        length: FRONTMATTER_CHECK.length
+    });
+
+    return buffer.startsWith(FRONTMATTER_CHECK);
+}
+
+// prepends front matter date to file content
+async function injectFrontMatterDate(filePath, isoDate) {
+    const original = await readFile(filePath, "utf8");
+    const updated = `---\ndate: ${isoDate}\n---\n${original}`;
+
+    await writeFile(filePath, updated, "utf-8");
+}
+
+// git clone app
+async function cloneApp(appDir, repo, branch) {
+    const args = ["clone", "--depth", "1"];
+
+    if (branch) {
+        args.push("--branch", branch);
+    }
+    args.push(repo, appDir);
+
+    await git(args);
+}
+
+// git pull app
+async function pullApp(appDir) {
+    await git(["pull"], appDir);
+}
+
+// git log, last modified date of a file
+async function getLastModified(appDir, filePath) {
+    // filePath is relative to appDir
+    return await git(["log", "-1", "--format=%cI", "--", filePath], appDir)
+}
+
+// sync function
+async function syncApp(appDir, clone = false) {
     const appName = basename(appDir);
-    console.log(`\n  ${appName}`);
-    const appData = readAppData(appName, appDir);
-    if (!appData) return;
-    const { dataFile, content, data } = appData;
-    if (!data.repo) {
-        console.warn(`  no "repo" field, skipping`);
-        return;
-    }
-    const { repo, branch } = data;
-    try {
-        gitClone(repo, branch, appDir);
-    } catch (error) {
-        console.error(`  ${appName}: an error occured during cloning:`, error.message);
-        return;
-    }
+    console.log(`[${appName}] syncing app`);
 
-    // restore each file's mtime to its last commit date
+    // read data
+    let appData;
     try {
-        const files = execSync(`git ls-files`, { cwd: appDir }).toString().trim().split("\n");
-        for (const file of files) {
-            const date = execSync(`git log -1 --format=%cI -- "${file}"`, { cwd: appDir })
-                .toString().trim();
-            if (!date) continue;
-            const ts = new Date(date);
-            utimesSync(join(appDir, file), ts, ts);
+        appData = await readAppData(appDir, appName);
+
+        if (!appData) {
+            console.warn(`[${appName}] skipping app - no data could be extracted`);
+            return;
         }
-    } catch (error) {
-        console.error(`  ${appName}: an error occured while restoring file dates:`, error.message);
+    } catch (err) {
+        console.error(`[${appName}] skipping app - failed to read app data:`, err.message);
         return;
     }
 
-    // remove .git
-    rmSync(join(appDir, ".git"), { recursive: true, force: true });
+    // check if repo is set
+    const { dataFile, data } = appData;
+    if (!data?.repo) {
+        console.warn(`[${appName}] skipping app - no "repo" field`);
+        return;
+    }
 
-    writeGitIgnore(appName, appDir);
-    writeFileSync(dataFile, content, "utf8");
+    const dataFilename = basename(dataFile);
+    const { repo, branch } = data;
+
+    // if git exists and not force cloning, try pulling
+    const hasGit = await checkExists(join(appDir, ".git"))
+    const doClone = clone || !hasGit;
+
+    // move file(s) to temp dir
+    let tempDir;
+    try {
+        // only move data file when pulling
+        tempDir = await moveToTemp(appDir, doClone ? undefined : [dataFilename]);
+    } catch (err) {
+        console.error(`[${appName}] skipping app - failed to move ${doClone ? "files" : "data file"} to temp dir:`, err.message);
+        return;
+    }
+
+    // do clone/pull
+    let gitSuccess = false;
+    try {
+        if (doClone) {
+            await cloneApp(appDir, repo, branch);
+        } else {
+            await pullApp(appDir);
+        }
+
+        gitSuccess = true;
+    } catch (err) {
+        console.error(`[${appName}] skipping app - failed to ${doClone ? "clone" : "pull"}:`, err.message);
+    }
+
+    // move back files from temp dir
+    if (!gitSuccess) {
+        try {
+            // try moving the file(s) back
+            await moveFromTemp(tempDir, appDir, doClone ? null : [dataFilename]);
+
+            // remove the temp dir
+            await removeTemp(tempDir);
+        } catch (err) {
+            console.error(`[${appName}] error occured while restoring files:`, err.message);
+        }
+
+        return;
+    } else {
+        console.log(`[${appName}] app was ${doClone ? "cloned" : "pulled"} successfully`);
+    }
+
+    // all files are checked, even when pulling
+    const htmlFiles = (await readdir(appDir))
+        .filter((file) => extname(file).toLowerCase() === ".html")
+    
+    // inject front matter date in html files
+    let dateSuccess = true;
+    for (const file of htmlFiles) {
+        const fullPath = join(appDir, file);
+
+        try {
+            const hasDate = await hasFrontMatterDate(fullPath);
+            if (hasDate) continue;
+
+            const date = await getLastModified(appDir, file);
+            await injectFrontMatterDate(fullPath, date);
+        } catch (err) {
+            console.error(`[${appName}] skipping file - failed to write front matter date to ${fullPath}:`, err.message);
+            dateSuccess = false;
+        }
+    }
+
+    if (dateSuccess) {
+        console.log(`[${appName}] front matter dates were injected successfully`);
+    }
+
+    try {
+        // write the .gitignore
+        await writeGitignore(appName, appDir);
+
+        console.log(`[${appName}] .gitignore was written successfully`);
+    } catch (err) {
+        console.error(`[${appName}] skipping .gitignore - failed to write:`, err.message);
+    }
+
+    try {
+        // move data file back
+        await moveFromTemp(tempDir, appDir, [dataFilename]);
+
+        // remove temp dir
+        await removeTemp(tempDir, appDir);
+
+        console.log(`[${appName}] moved data file back from temp dir successfully`);
+    } catch (err) {
+        console.error(`[${appName}] an error occured while moving data file back:`, err.message);
+    }
+}
+
+// checks if git exists and returns version
+async function checkGit() {
+    try {
+        const stdout = await git(["version"]);
+        const version = stdout.replace("git version ", "");
+
+        return version;
+    } catch (err) {
+        if (err.code === "ENOENT" || err.message.includes("not found")) {
+            throw new Error("git was not found");
+        }
+
+        throw err;
+    }
 }
 
 async function main() {
-    const gitExists = checkGit();
+    try {
+        const gitVersion = await checkGit();
 
-    if (!gitExists) {
-        process.exit(1);
+        console.log(`git was found, version: ${gitVersion}`);
+    } catch (err) {
+        console.error("unable to start, error occured while checking git:", err.message);
+        return;
     }
 
-    const [, , targetApp] = process.argv;
+    const args = process.argv.slice(2);
+    const force = args.includes("--force");
+    const targetApp = args.find((arg) => !arg.startsWith("--"));
 
-    if (!existsSync(APPS_DIR)) {
-        console.error(`${APPS_DIR} doesn't exist`);
-        process.exit(1);
+    const appsExist = await checkExists(APPS_DIR);
+    if (!appsExist) {
+        console.error(`unable to start, apps dir does not exist: ${APPS_DIR}`);
+        return;
     }
 
-    const appDirs = readdirSync(APPS_DIR, { withFileTypes: true })
+    // all apps
+    const entries = await readdir(APPS_DIR, { withFileTypes: true });
+    const appDirs = entries
         .filter((item) => item.isDirectory())
         .map((dir) => join(APPS_DIR, dir.name));
     
-    let targets = targetApp ? appDirs.filter((dir) => basename(dir) === targetApp) : appDirs;
+    // filter if target app is provided
+    const targets = targetApp
+        ? appDirs.filter((dir) => basename(dir) === targetApp)
+        : appDirs;
+
     if (targets.length === 0) {
         console.error(targetApp ? `no app named "${targetApp}"` : "no apps found");
-        process.exit(1);
+        return;
     }
 
-    console.log(`syncing ${targets.length} app(s)`);
-    for (const dir of targets) await syncApp(dir);
+    console.log(`syncing ${targets.length} app(s)${force ? " (forced)" : ""}`);
+
+    await Promise.all(
+        targets.map((dir) => syncApp(dir, force))
+    );
+
     console.log("\ndone");
 }
 

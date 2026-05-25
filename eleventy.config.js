@@ -16,7 +16,23 @@ import CustomOgImage from "./src/_config/custom-og-image.js";
 
 import site from "./src/_data/site.js";
 
-// TODO: remove hardcoded directories from templates
+const directories = {
+    eleventy: {
+        includes: "_includes",
+        layouts: "_includes/layout",
+        data: "_data",
+
+
+        input: "src",
+        output: "_site"
+    },
+
+    apps: {
+        input: "src/apps",
+        output: "_site"
+    }
+};
+
 const eleventySettings = {
     markdownTemplateEngine: "njk",
     htmlTemplateEngine: "njk",
@@ -29,13 +45,7 @@ const eleventySettings = {
     ],
 
     dir: {
-        includes: "_includes",
-        layouts: "_includes/layout",
-        data: "_data",
-
-
-        input: "src",
-        output: "_site"
+        ...directories.eleventy
     }
 };
 
@@ -79,13 +89,7 @@ function base64HashToHex(hash) {
 }
 
 // main config function
-export default async function (eleventyConfig) {
-    // may help during development, but will remove old fingerprinted assets:
-    // await cleanOutput();
-
-    // this breaks image plugin (cache) and favicons plugin:
-    // eleventyConfig.on("eleventy.beforeWatch", async () => { await cleanOutput(); });
-
+async function eleventyConfiguration(eleventyConfig) {
     // add .env as a watch target during development
     if (!site.isProduction) eleventyConfig.addWatchTarget(".env");
 
@@ -181,3 +185,5 @@ export default async function (eleventyConfig) {
 
     return eleventySettings;
 }
+
+export { directories, eleventyConfiguration as default };

@@ -13,7 +13,7 @@
 
     /* sizing */
     --navbar-h: 80px;
-    --navbar-shrink-h: 60px;
+    --navbar-shrink-h: 64px;
     --navbar-current-h: var(--navbar-h);
 }
 
@@ -125,7 +125,7 @@ body::after {
 
 .navbar-brand img {
     width: auto;
-    height: 50px;
+    height: 55px;
 }
 
 .nav-icon {
@@ -138,6 +138,10 @@ body::after {
 }
 
 [data-bs-theme="dark"] .nav-icon { color: white; }
+
+.navbar-nav {
+    font-size: calc(40px) !important
+}
 
 /* make bg darker when scroll started */
 .navbar.fixed~.background {

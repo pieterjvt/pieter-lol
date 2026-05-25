@@ -8,7 +8,7 @@ sitemapExclude: true
     {%- if not item.data.sitemapExclude %}
     <url>
         <loc>{{ site.url }}{{ item.url }}</loc>
-        <lastmod>{{ item.date.toISOString() if item.date else page.date.toISOString() }}</lastmod>
+        <lastmod>{{ item.date.toISOString() }}</lastmod>
         <changefreq>{{ item.data.sitemapChangefreq | default("monthly") }}</changefreq>
         <priority>{{ (item.data.sitemapPriority | default(0.8)).toFixed(1) }}</priority>
     </url>

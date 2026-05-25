@@ -3,7 +3,6 @@ import "dotenv/config";
 import * as fs from "fs";
 import path from "path";
 import { hash } from "crypto";
-import { deleteAsync } from "del";
 
 import { HtmlBasePlugin } from "@11ty/eleventy";
 import { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
@@ -48,25 +47,6 @@ const eleventySettings = {
         ...directories.eleventy
     }
 };
-
-// delete all files in output dir
-async function cleanOutput() {
-    const outputDir = eleventySettings?.dir?.output || "_site";
-
-    const deleteOptions  = [
-        `./${outputDir}/*`
-    ];
-
-    // don't delete vscode files (if development)
-    if (!site.isProduction) {
-        deleteOptions.push(
-            `!./${outputDir}/.vscode`,
-            `!./${outputDir}/.vscode/**`
-        );
-    }
-
-    await deleteAsync(deleteOptions, { dot: true });
-}
 
 // convert an url-safe base64 hash to hex
 function base64HashToHex(hash) {

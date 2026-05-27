@@ -3,8 +3,7 @@
 import { parse } from "node-html-parser";
 
 const options = {
-    "comment": true,
-    "headPath": "src/_includes/component/head.njk"
+    "comment": true
 }
 
 const afterSelectors = [

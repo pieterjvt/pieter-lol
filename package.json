@@ -2,13 +2,18 @@
     "name": "pieter.lol",
     "version": "1.0.0",
     "scripts": {
-        "serve": "cross-env ELEVENTY_ENV=development npx @11ty/eleventy --serve --port=80",
-        "clean": "node tasks/clean-output.js",
-        "sync:apps": "node tasks/sync-apps.js",
-        "build:dev": "cross-env ELEVENTY_ENV=development eleventy @11ty/eleventy",
-        "build:prod": "cross-env ELEVENTY_ENV=production npx @11ty/eleventy",
-        "prebuild:prod": "node tasks/clean-output.js",
-        "postbuild:prod": "node tasks/minify-output.js"
+        "dev": "cross-env ELEVENTY_ENV=development npx @11ty/eleventy --serve --port=80",
+        
+        "clean": "node scripts/clean-output.js",
+        "minify": "node scripts/minify-output.js",
+
+        "apps:sync": "node scripts/sync-apps.js",
+
+        "build": "cross-env ELEVENTY_ENV=production npx @11ty/eleventy",
+        "build:dev": "cross-env ELEVENTY_ENV=development npx @11ty/eleventy",
+
+        "prebuild": "npm run clean",
+        "postbuild": "npm run minify"
     },
     "type": "module",
     "devDependencies": {

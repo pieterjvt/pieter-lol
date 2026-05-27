@@ -8,12 +8,11 @@ import esbuild from "esbuild";
 import fg from "fast-glob";
 import { minify } from "html-minifier-terser";
 
-import { directories } from "../eleventy.config.js";
+import { root, site } from "./util/site.js";
+import { normalizeSlashes } from "./util/normalize.js";
 
-const ROOT = path.join(import.meta.dirname, "..");
-const OUTPUT_DIR = path.join(ROOT, directories.eleventy.output).replaceAll("\\", "/");
-
-const COMMENT = `Minified at: ${new Date().toISOString()}, source: https://github.com/pieterjvt/pieter.lol/`;
+const outputDir = normalizeSlashes(path.join(root, site.dir.output));
+const comment = `Minified at: ${new Date().toISOString()}, source: https://github.com/pieterjvt/pieter.lol/`;
 
 let totalBefore = 0;
 let totalAfter = 0;
@@ -49,20 +48,16 @@ function addComment(type, content) {
     switch(type) {
         case "js":
         case "css": {
-            commentCode = `/* ${COMMENT.replace(/\/\*/g, '\\/\\*')} */`;
+            commentCode = `/* ${comment.replace(/\/\*/g, '\\/\\*')} */`;
             break;
         }
         case "html": {
-            commentCode = `<!-- ${COMMENT.replace(/\-\-\>/g, "\\-\\-\\>")} -->`;
+            commentCode = `<!-- ${comment.replace(/\-\-\>/g, "\\-\\-\\>")} -->`;
             break;
         }
     }
 
     return `${commentCode}\n${content}`;
-}
-
-function normalizeSlashes(p) {
-    return p.replaceAll("\\", "/");
 }
 
 function registerFingerprint(file, hash) {
@@ -72,8 +67,8 @@ function registerFingerprint(file, hash) {
         `${path.basename(file, ext)}.${hash}${ext}`
     ));
 
-    const relOld = normalizeSlashes(path.relative(OUTPUT_DIR, file));
-    const relNew = normalizeSlashes(path.relative(OUTPUT_DIR, newPath));
+    const relOld = normalizeSlashes(path.relative(outputDir, file));
+    const relNew = normalizeSlashes(path.relative(outputDir, newPath));
 
     manifest[relOld] = relNew;
     manifest[`/${relOld}`] = `/${relNew}`;
@@ -83,7 +78,7 @@ function registerFingerprint(file, hash) {
 }
 
 async function minifyJs() {
-    const files = await fg(`${OUTPUT_DIR}/**/*.js`);
+    const files = await fg(`${outputDir}/**/*.js`);
 
     for (const file of files) {
         const src = await fs.readFile(file, "utf8");
@@ -97,7 +92,7 @@ async function minifyJs() {
         const hash = hashContent(code);
         const newPath = registerFingerprint(file, hash);
 
-        if (COMMENT) code = addComment("js", code);
+        if (comment) code = addComment("js", code);
 
         await fs.writeFile(newPath, code);
         if (newPath !== file) await fs.unlink(file);
@@ -111,7 +106,7 @@ async function minifyJs() {
 }
 
 async function minifyCss() {
-    const files = await fg(`${OUTPUT_DIR}/**/*.css`);
+    const files = await fg(`${outputDir}/**/*.css`);
 
     for (const file of files) {
         const src = await fs.readFile(file, "utf8");
@@ -125,7 +120,7 @@ async function minifyCss() {
         const hash = hashContent(code);
         const newPath = registerFingerprint(file, hash);
 
-        if (COMMENT) code = addComment("css", code);
+        if (comment) code = addComment("css", code);
 
         await fs.writeFile(newPath, code);
         if (newPath !== file) await fs.unlink(file);
@@ -139,7 +134,7 @@ async function minifyCss() {
 }
 
 async function minifyHtml() {
-    const files = await fg(`${OUTPUT_DIR}/**/*.html`);
+    const files = await fg(`${outputDir}/**/*.html`);
 
     for (const file of files) {
         const src = await fs.readFile(file, "utf8");
@@ -154,7 +149,7 @@ async function minifyHtml() {
             minifyCSS: true,
             minifyJS: true,
         });
-        if (COMMENT) result = addComment("html", result);
+        if (comment) result = addComment("html", result);
 
         await fs.writeFile(file, result);
 
@@ -167,7 +162,7 @@ async function minifyHtml() {
 }
 
 async function rewriteHtmlReferences() {
-    const files = await fg(`${OUTPUT_DIR}/**/*.html`);
+    const files = await fg(`${outputDir}/**/*.html`);
 
     for (const file of files) {
         let html = await fs.readFile(file, "utf8");

@@ -1,4 +1,7 @@
 # Pieter.lol
+A modular personal website built with [Eleventy](https://www.11ty.dev/).
+
+## Preview
 ![Website Preview](docs/banner.png)
 
 ## Features
@@ -10,33 +13,37 @@
 - Automatic app syncing from external Git repositories
 
 ## Structure
-```
+```ini
 .
 ├── _site/                      # build output
 ├── src/
-│   ├── _config/                # plugins/scripts
-│   ├── _data/                  # site data
+│   ├── _config/                # plugins and scripts
+│   ├── _data/                  # global site data
 │   ├── _includes/
-│   │   ├── component/          # page components
+│   │   ├── component/          # reusable components
 │   │   ├── layout/             # page layouts
-│   │   └── og-image/           # og-image (plugin) files
-│   ├── apps/                   # standalone apps (see below)
+│   │   └── og-image/           # og-image templates
+│   ├── apps/                   # standalone apps 
 │   ├── assets/
 │   ├── index.html
 │   ├── privacy.md
 │   ├── robots.njk
 │   └── sitemap.njk
-├── tasks/
+├── scripts/                    # scripts for pre or post build processing
+│   ├── utils/
 │   ├── clean-output.js
 │   ├── minify-output.js
-│   └── sync-apps.js            # app syncing script
+│   └── sync-apps.js
 ├── .env                        # environment variables
-├── eleventy.config.js          # eleventy config
+├── eleventy.config.js          # main configuration file
 └── package.json
 ```
 
 ## Setup
-**Requirements:** Node.js >= 18, npm, git
+**Requirements:**
+* Node.js >= 18
+* npm
+* git
 ```bash
 git clone https://github.com/pieterjvt/pieter.lol
 cd pieter.lol
@@ -56,37 +63,59 @@ UMAMI_WEBSITE_ID=70696574-6572-2077-6173-206865726521
 ### Eleventy modes
 | Mode | Behavior |
 |------|----------|
-| `development` | Uses a placeholder analytics script; preserves `_site/.vscode` |
+| `development` | Uses a placeholder analytics script |
 | `production` | Minifies output and applies asset fingerprinting post-build |
 
-Set via `ELEVENTY_ENV=development` or `ELEVENTY_ENV=production`.
+Set with `ELEVENTY_ENV=development` or `ELEVENTY_ENV=production`.
 
 ## Apps
-Each directory under `src/apps/` is a standalone app and must contain a `<app>.11tydata.json` file describing the app. Some apps are synced from external repositories, while others are committed directly to this repo.
+Apps are fully self-contained mini websites that live inside the main site. Assets are automatically rewritten and head tags (title, description, OpenGraph, etc.) are automatically added. Apps can optionally be synced from external Git repositories.
 
-To add a new app, create a directory under `src/apps/` and add a `<dirname>.11tydata.json` file:
+Each app lives in its own directory and must contain a matching `<dirname>.11tydata.json` file:
+
+Example:
+```ini
+apps/
+└── my-app/
+    ├── my-app.11tydata.json
+    ├── index.html
+    └── assets/
+```
+Example config:
 ```json
 {
     "title": "My App",
     "description": "Does something cool",
+
     "repo": "https://github.com/you/my-app",
     "branch": "main"
 }
 ```
-The `repo` field is optional:
-* If repo is set, `npm run sync:apps` will clone or update the app into that directory.
-* If repo is omitted, the app is managed directly in this repository and will not be synced.
+
+### Fields
+| Field | Required | Description |
+|-------|----------|-------------|
+| `title` | yes | App title |
+| `description` | yes | Short app description |
+| `repo` | no | Git repository used for syncing |
+| `branch` | no | Git branch used for syncing |
+
+When `repo` is set, the app can be synced with:
+```bash
+npm run apps:sync -- <app-name>
+```
+When `repo` is omitted, the app is managed directly in the repository.
 
 ## Usage
 | Command | Description |
 |---------|-------------|
-| `npm run serve` | Dev server with live reload |
-| `npm run build:dev` | Build in development mode |
-| `npm run build:prod` | Build in production mode (minified) |
-| `npm run sync:apps` | Clone all apps from their repos |
-| `npm run sync:apps -- <name>` | Sync a single app by directory name |
-
-Output goes to `_site/`.
+| `npm run dev` | Start the local dev server (with live reload) |
+| `npm run build` | Build in productioin mode (minified) |
+| `npm run build:dev` | Build in development (minified) |
+| `npm run clean` | Remove generated output |
+| `npm run minify` | Minify generated files |
+| `npm run apps:sync` | Sync all external apps |
+| `npm run apps:sync -- <name>` | Sync a single app |
 
 ## Credits
 **Plugins**

@@ -1,20 +1,17 @@
 import { rename, readdir, mkdtemp, rm, access, constants, readFile, writeFile } from "node:fs/promises";
 import { execFile as execFileCallback } from 'node:child_process';
-import { basename, join, dirname, extname } from "node:path";
+import { basename, relative, join, dirname, extname } from "node:path";
 import { tmpdir } from 'node:os';
-
 import { promisify } from 'node:util';
 
-import { directories } from "../eleventy.config.js";
+import { root, site } from "./util/site.js";
+import { normalizeSlashes } from "./util/normalize.js";
+
+const inputDir = normalizeSlashes(join(root, site.dir.input));
+const appsDir = normalizeSlashes(join(inputDir, site.dir.apps));
 
 // make execFile async
 const execFile = promisify(execFileCallback);
-
-// paths
-const ROOT = join(import.meta.dirname, "..");
-const APPS_DIR = join(ROOT, directories.apps.input);
-
-const FRONTMATTER_CHECK = "---\ndate:";
 
 // file check helper
 async function checkExists(path) {
@@ -93,12 +90,13 @@ async function readAppData(appDir, appName) {
 
 // reads only the length of the date check and returns if found
 async function hasFrontMatterDate(filePath) {
+    const check = "---\ndate:";
     const buffer = await readFile(filePath, {
         encoding: "utf8",
-        length: FRONTMATTER_CHECK.length
+        length: check.length
     });
 
-    return buffer.startsWith(FRONTMATTER_CHECK);
+    return buffer.startsWith(check);
 }
 
 // prepends front matter date to file content
@@ -170,6 +168,9 @@ async function syncApp(appDir, clone = false) {
     try {
         // only move data file when pulling
         tempDir = await moveToTemp(appDir, doClone ? undefined : [dataFilename]);
+
+        const tempRelative = relative(process.cwd(), tempDir);
+        console.log(`[${appName}] moved ${doClone ? "files" : "data file"} to temp dir: ${tempRelative}`);
     } catch (err) {
         console.error(`[${appName}] skipping app - failed to move ${doClone ? "files" : "data file"} to temp dir:`, err.message);
         return;
@@ -283,17 +284,17 @@ async function main() {
     const force = args.includes("--force");
     const targetApp = args.find((arg) => !arg.startsWith("--"));
 
-    const appsExist = await checkExists(APPS_DIR);
+    const appsExist = await checkExists(appsDir);
     if (!appsExist) {
-        console.error(`unable to start, apps dir does not exist: ${APPS_DIR}`);
+        console.error(`unable to start, apps dir does not exist: ${appsDir}`);
         return;
     }
 
     // all apps
-    const entries = await readdir(APPS_DIR, { withFileTypes: true });
+    const entries = await readdir(appsDir, { withFileTypes: true });
     const appDirs = entries
         .filter((item) => item.isDirectory())
-        .map((dir) => join(APPS_DIR, dir.name));
+        .map((dir) => join(appsDir, dir.name));
     
     // filter if target app is provided
     const targets = targetApp

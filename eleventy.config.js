@@ -8,31 +8,9 @@ import { HtmlBasePlugin } from "@11ty/eleventy";
 import { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
 import EleventyPluginOgImage from 'eleventy-plugin-og-image';
 
-import pluginAddHtmlHead from "./src/_config/add-html-head.js";
-import pluginBase64Image from "./src/_config/base64-image.js";
-import pluginGenFavicons from "./src/_config/gen-favicons.js";
-import CustomOgImage from "./src/_config/custom-og-image.js";
+const isProduction = process.env.ELEVENTY_ENV === "production";
 
-import site from "./src/_data/site.js";
-
-const directories = {
-    eleventy: {
-        includes: "_includes",
-        layouts: "_includes/layout",
-        data: "_data",
-
-
-        input: "src",
-        output: "_site"
-    },
-
-    apps: {
-        input: "src/apps",
-        output: "_site"
-    }
-};
-
-const eleventySettings = {
+const config = {
     markdownTemplateEngine: "njk",
     htmlTemplateEngine: "njk",
 
@@ -44,9 +22,60 @@ const eleventySettings = {
     ],
 
     dir: {
-        ...directories.eleventy
+        input: "src",
+        output: "_site",
+
+        includes: "_includes",
+        layouts: "_includes/layout",
+
+        data: "_data"
     }
 };
+
+// site is custom config
+const site = {
+    isProduction: isProduction,
+    url: isProduction ? process.env.PROD_SITE_URL : process.env.DEV_SITE_URL,
+
+    dir: {
+        apps: "apps",
+        config: "_config",
+        ...config.dir // save relative paths
+    },
+
+    umami: {
+        scriptUrl: process.env.UMAMI_SCRIPT_URL,
+        websiteId: process.env.UMAMI_WEBSITE_ID
+    }
+}
+
+// ignore these files from apps
+const ignored = [
+    ".11tydata.js",
+
+    "README",
+    "LICENSE",
+    "CHANGELOG",
+
+    "node_modules",
+
+    "package.json",
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock"
+]
+
+// dynamic path, so dynamic importing
+const configDir = `./${site.dir.input}/${site.dir.config}`;
+
+const { default: pluginAddHtmlHead } = await import(`${configDir}/add-html-head.js`);
+const { default: pluginBase64Image } = await import(`${configDir}/base64-image.js`);
+const { default: pluginGenFavicons } = await import(`${configDir}/gen-favicons.js`);
+const { default: CustomOgImage } = await import(`${configDir}/custom-og-image.js`);
+
+function normalizeSlashes(path) {
+    return path.replaceAll("\\", "/");
+}
 
 // convert an url-safe base64 hash to hex
 function base64HashToHex(hash) {
@@ -70,40 +99,42 @@ function base64HashToHex(hash) {
 
 // main config function
 async function eleventyConfiguration(eleventyConfig) {
-    // add .env as a watch target during development
+    // refresh when .env changes
     if (!site.isProduction) eleventyConfig.addWatchTarget(".env");
 
     // process files in .gitignore
     eleventyConfig.setUseGitIgnore(false);
 
-    // keep track of the apps
-    const appPaths = new Set();
+    // expose "site" to templates
+    eleventyConfig.addGlobalData("site", site);
 
+    const appPaths = new Set();
     eleventyConfig.addCollection("apps", (collectionApi) => {
         const items = collectionApi.getFilteredByTag("app");
         
-        for (const item of items) {
-            appPaths.add(item.inputPath);
-        }
-
+        // save urls
+        for (const item of items) appPaths.add(item.inputPath);
         return items;
     });
 
-    // always set  date to last modified of file
-    eleventyConfig.addGlobalData("eleventyComputed", {
-        date: () => "git Last Modified"
-    });
+    // pass assets
+    const assetsPath = normalizeSlashes(path.join(config.dir.input, "assets"));
+    eleventyConfig.addPassthroughCopy(assetsPath);
 
-    // passthrough files
-    eleventyConfig.addPassthroughCopy("src/assets");
+    // pass app assets (source/apps/abc -> output/abc)
+    const appsPath = normalizeSlashes(path.join(config.dir.input, site.dir.apps));
+    eleventyConfig.addPassthroughCopy({ [appsPath]: "./" }, {
+        filter: (path) => {
+            const normalized = normalizeSlashes(path);
+            const parts = normalized.split("/");
 
-    // TODO: add app-specific configuration
-    eleventyConfig.addPassthroughCopy({ "src/apps": "./" }, {
-        filter: (path) => ![
-            ".11tydata.",
-            ".git",
-            "LICENSE"
-        ].some((s) => path.includes(s)) && !path.endsWith(".html") && !path.endsWith(".md")
+            // ignore hidden files and directories
+            if (parts.some((part) => part.startsWith("."))) {
+                return false;
+            }
+
+            return ignored.every((s) => !normalized.includes(s));
+        }
     });
 
     // custom plugins
@@ -111,7 +142,7 @@ async function eleventyConfiguration(eleventyConfig) {
     eleventyConfig.addPlugin(pluginAddHtmlHead);
     eleventyConfig.addPlugin(pluginGenFavicons);
     
-    // hack: this post-html plugin sets eleventy:ignore to images that should not be processed
+    // hack: this post-html plugin adds eleventy:ignore to app images to prevent processing
     eleventyConfig.htmlTransformer.addPosthtmlPlugin(
         "html",
         (data) => (tree) => {
@@ -130,15 +161,14 @@ async function eleventyConfiguration(eleventyConfig) {
         { priority: 1 } // run before the image transform (priority: -1)
     );
     
-    // plugins
+    // @11ty plugins
     eleventyConfig.addPlugin(HtmlBasePlugin);
     eleventyConfig.addPlugin(eleventyImageTransformPlugin, {
         formats: ["svg", "webp", "png"],
         urlPath: "/assets/img",
         hashLength: 43, // always 43 characters long: 32 (sha256) -> 44 (base64 encoded) -> 43 (stripped "=")
-        // this reverses the processed id back to the sha256 hash, to keep consistency with other files
         filenameFormat: function (id, src, width, format, options) {
-            // turn the base64 encoded hash to hex
+            // reverse the sha256 hash and turn it into hex
             const hashHex = base64HashToHex(id);
             const truncated = hashHex.substring(0, 8);
 
@@ -146,24 +176,23 @@ async function eleventyConfiguration(eleventyConfig) {
         },
         transformOnRequest: false
     });
+
+    // eleventy-plugin-og-image plugin
+    const fontPath = normalizeSlashes(path.join(config.dir.input, config.dir.includes, "/og-image/BitstreamVera/VeraMono.ttf"));
     eleventyConfig.addPlugin(EleventyPluginOgImage, {
         OgImage: CustomOgImage,
         satoriOptions: {
-            fonts: [
-                {
-                    name: "Vera Mono",
-                    data: fs.readFileSync("./src/_includes/og-image/BitstreamVera/VeraMono.ttf"),
-                    weight: 400,
-                    style: "normal",
-                },
-            ],
+            fonts: [{
+                name: "Vera Mono",
+                data: fs.readFileSync(fontPath),
+                weight: 400,
+                style: "normal"
+            }]
         },
         shortcodeOutput: async (ogImage) => await ogImage.outputUrl(),
-        outputDir: "assets/img/social",
+        outputDir: "/assets/img/social",
         previewMode: false
     });
-
-    return eleventySettings;
 }
 
-export { directories, eleventyConfiguration as default };
+export { config, site, eleventyConfiguration as default };

@@ -1,4 +1,6 @@
 .vscode
-_site
-node_modules
 .env
+node_modules
+
+# change this when you change build output:
+_site

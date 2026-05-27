@@ -13,7 +13,7 @@
 
     /* sizing */
     --navbar-h: 80px;
-    --navbar-shrink-h: 64px;
+    --navbar-shrink-h: 66px;
     --navbar-current-h: var(--navbar-h);
 }
 
@@ -140,7 +140,7 @@ body::after {
 [data-bs-theme="dark"] .nav-icon { color: white; }
 
 .navbar-nav {
-    font-size: calc(40px) !important
+    font-size: 35px !important;
 }
 
 /* make bg darker when scroll started */
@@ -282,6 +282,7 @@ footer {
 .footer .footer-year.year-set {
     width: 4ch;
     opacity: 1;
+    margin-right: .25em;
 }
 
 /* DESKTOP HOVER */
@@ -306,7 +307,7 @@ footer {
     }
 
     .footer a:hover {
-        font-weight: 600;
+        text-decoration: underline !important;
     }
 }
 
@@ -328,7 +329,7 @@ footer {
     }
 
     .footer a:active {
-        font-weight: 600;
+        text-decoration: underline !important;
     }
 }
 

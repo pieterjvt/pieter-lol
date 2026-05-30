@@ -66,7 +66,9 @@ const ignored = [
     "package.json",
     "package-lock.json",
     "pnpm-lock.yaml",
-    "yarn.lock"
+    "yarn.lock",
+
+    ".html",
 ]
 
 // dynamic path, so dynamic importing

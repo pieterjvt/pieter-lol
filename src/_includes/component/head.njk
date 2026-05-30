@@ -51,13 +51,6 @@
 } %}
 {% endif %}
 
-<!-- ANALYTICS -->
-{% if site.isProduction %}
-<script src="{{ site.umami.scriptUrl }}" data-website-id="{{ site.umami.websiteId }}" defer></script>
-{% else %}
-<script>console.log("[dev] analytics script loaded");</script>
-{% endif %}
-
 {% if overlayEnabled %}
 <!-- OVERLAY -->
 <script src="/assets/js/overlay.js" data-width="{{ overlaySettings.width | default("1000px") }}" data-corner="{{ overlaySettings.corner | default("right") }}"></script>

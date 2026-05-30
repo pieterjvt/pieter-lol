@@ -7,6 +7,7 @@ import { hash } from "crypto";
 import { HtmlBasePlugin } from "@11ty/eleventy";
 import { eleventyImageTransformPlugin } from "@11ty/eleventy-img";
 import EleventyPluginOgImage from 'eleventy-plugin-og-image';
+import { eleventyUmamiTransformPlugin } from "eleventy-plugin-umami-analytics";
 
 const isProduction = process.env.ELEVENTY_ENV === "production";
 const siteUrl = isProduction ? process.env.PROD_SITE_URL : process.env.DEV_SITE_URL
@@ -145,46 +146,6 @@ async function eleventyConfiguration(eleventyConfig) {
     eleventyConfig.addPlugin(pluginAddHtmlHead);
     eleventyConfig.addPlugin(pluginGenFavicons);
     
-    // custom html transformer
-    eleventyConfig.htmlTransformer.addPosthtmlPlugin(
-        "html",
-        (data) => (tree) => {
-            const inputPath = data?.inputPath;
-
-            // hack: this adds eleventy:ignore to app images to prevent processing, preventing broken layouts
-            if (appPaths.has(inputPath)) {
-                tree.match({ tag: "img" }, (node) => {
-                    const src = node.attrs?.src;
-                    if (src) {
-                        node.attrs["eleventy:ignore"] = "";
-                    }
-
-                    return node;
-                });
-            }
-
-            if (site.isProduction) {
-                // this adds umami data attributes to track outbound clicks
-                tree.match({ tag: "a" }, (node) => {
-                    const href = node.attrs?.href;
-                    if (href) {
-                        const url = new URL(href, site.url);
-                        if (url && url.host !== site.host) {
-                            // add outbound umami event
-                            node.attrs["data-umami-event"] = "outbound-link-click";
-                            node.attrs["data-umami-event-url"] = href;
-                        }
-                    }
-
-                    return node;
-                });
-            }
-
-            return tree;
-        },
-        { priority: 1 } // run before the image transform (priority: -1)
-    );
-    
     // @11ty plugins
     eleventyConfig.addPlugin(HtmlBasePlugin);
     eleventyConfig.addPlugin(eleventyImageTransformPlugin, {
@@ -216,6 +177,14 @@ async function eleventyConfiguration(eleventyConfig) {
         shortcodeOutput: async (ogImage) => await ogImage.outputUrl(),
         outputDir: "/assets/img/social",
         previewMode: false
+    });
+
+    // eleventy-plugin-umami-analytics plugin
+    site.isProduction && eleventyConfig.addPlugin(eleventyUmamiTransformPlugin, {
+        umami: {
+            url: site.umami.scriptUrl,
+            websiteId: site.umami.websiteId,
+        },
     });
 }
 

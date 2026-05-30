@@ -3,15 +3,11 @@
     "version": "1.0.0",
     "scripts": {
         "dev": "cross-env ELEVENTY_ENV=development npx @11ty/eleventy --serve --port=80",
-        
         "clean": "node scripts/clean-output.js",
         "minify": "node scripts/minify-output.js",
-
         "apps:sync": "node scripts/sync-apps.js",
-
         "build": "cross-env ELEVENTY_ENV=production npx @11ty/eleventy",
         "build:dev": "cross-env ELEVENTY_ENV=development npx @11ty/eleventy",
-
         "prebuild": "npm run clean",
         "postbuild": "npm run minify"
     },
@@ -22,6 +18,7 @@
         "cross-env": "^10.1.0",
         "dotenv": "^17.4.2",
         "eleventy-plugin-og-image": "^4.2.1",
+        "eleventy-plugin-umami-analytics": "^1.0.3",
         "esbuild": "^0.28.0",
         "fast-glob": "^3.3.3",
         "html-minifier-terser": "^7.2.0",
